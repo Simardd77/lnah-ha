@@ -8,6 +8,16 @@ const STRINGS = {
     gp: "GP", w: "W", l: "L", otl: "OTL", sol: "SOL", pts: "PTS", gf: "GF", ga: "GA", diff: "DIFF", strk: "STRK", last10: "L10", pct: "PCT",
     wl_W: "W", wl_L: "L", wl_OTW: "OTW", wl_OTL: "OTL", wl_SOW: "SOW", wl_SOL: "SOL",
     tv: "TV", tickets: "Tickets",
+    stars: "Weekly stars", week: "Week", star_1: "First star", star_2: "Second star", star_3: "Third star",
+    suspensions: "Suspensions", no_suspension: "No suspension", susp_games: "{n} games", susp_served: "{n} served",
+    trades: "Trades", no_trade: "No trade",
+    roster: "Roster", forwards: "Forwards", defense: "Defense", goalies: "Goalies", staff: "Staff", player: "Player",
+    pm: "+/-", pim: "PIM", sv: "SV%", gaa: "GAA", so_short: "SO", rookie: "Rookie",
+    protected: "Protected players", no_players: "No player",
+    cat_points: "Points", cat_goals: "Goals", cat_assists: "Assists", cat_plus_minus: "Plus/minus",
+    cat_penalty_minutes: "Penalty minutes", cat_power_play_goals: "Power-play goals",
+    cat_wins: "Wins", cat_save_percentage: "Save %", cat_goals_against_average: "GAA", cat_shutouts: "Shutouts",
+    more: "and {n} more", goals_short: "G", assists_short: "A", pos: "Pos",
     missing_entity: "LNAH entity not found. Set `entity` to any entity of your team.",
   },
   fr: {
@@ -18,6 +28,16 @@ const STRINGS = {
     gp: "PJ", w: "V", l: "D", otl: "DP", sol: "DT", pts: "PTS", gf: "BP", ga: "BC", diff: "DIFF", strk: "SÉQ", last10: "10D", pct: "%",
     wl_W: "V", wl_L: "D", wl_OTW: "VP", wl_OTL: "DP", wl_SOW: "VTB", wl_SOL: "DTB",
     tv: "Télé", tickets: "Billets",
+    stars: "Étoiles de la semaine", week: "Semaine", star_1: "Première étoile", star_2: "Deuxième étoile", star_3: "Troisième étoile",
+    suspensions: "Suspensions", no_suspension: "Aucune suspension", susp_games: "{n} matchs", susp_served: "{n} purgés",
+    trades: "Transactions", no_trade: "Aucune transaction",
+    roster: "Effectif", forwards: "Attaquants", defense: "Défenseurs", goalies: "Gardiens", staff: "Personnel", player: "Joueur",
+    pm: "+/-", pim: "Min. pén.", sv: "% arrêts", gaa: "Moy.", so_short: "BL", rookie: "Recrue",
+    protected: "Joueurs protégés", no_players: "Aucun joueur",
+    cat_points: "Points", cat_goals: "Buts", cat_assists: "Passes", cat_plus_minus: "Plus/moins",
+    cat_penalty_minutes: "Minutes de pénalité", cat_power_play_goals: "Buts en avantage numérique",
+    cat_wins: "Victoires", cat_save_percentage: "% d'arrêts", cat_goals_against_average: "Moyenne de buts contre", cat_shutouts: "Blanchissages",
+    more: "et {n} autres", goals_short: "B", assists_short: "A", pos: "Pos",
     missing_entity: "Entité LNAH introuvable. Indiquez `entity` avec n'importe quelle entité de votre équipe.",
   },
 };
@@ -26,6 +46,17 @@ export function t(hass, key, vars) {
   let s = (STRINGS[lang] && STRINGS[lang][key]) ?? STRINGS.en[key] ?? key;
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, v);
   return s;
+}
+// Positions and staff roles come from the site in French.
+const POSITIONS_EN = {
+  "AG": "LW", "AD": "RW", "AV": "F", "Gardien": "Goalie", "Centre": "Center", "Ailier gauche": "Left wing",
+  "Ailier droit": "Right wing", "Défenseur": "Defense", "Avant": "Forward", "Joueur": "Player",
+  "Entraîneur-Chef": "Head coach", "Assistant Entraineur": "Assistant coach",
+  "Préposé à l'équipement": "Equipment manager", "Thérapeute": "Therapist", "Préposé aux bâtons": "Stick attendant",
+};
+export function posText(hass, raw) {
+  if (!raw || lang(hass).startsWith("fr")) return raw || "";
+  return POSITIONS_EN[raw] || raw;
 }
 // The site writes streaks in French ("3V", "2D"); show W/L in other languages.
 export function streakText(hass, raw) {
