@@ -186,7 +186,7 @@ jobs:
             custom_components/ \
             hacs.json \
             README.md \
-            README.fr.md \
+            README.en.md \
             LICENSE \
             -x '*__pycache__*' -x '*.pyc'
           echo "Content of the HACS archive:"
@@ -268,7 +268,7 @@ jobs:
             `lnah-ha-${{ steps.version.outputs.VERSION }}.zip` and copy its
             `custom_components/` folder into your Home Assistant configuration.
 
-            *Installation : voir le [README en français](https://github.com/${{ github.repository }}/blob/HEAD/README.fr.md).*
+            *Installation : voir le [README en français](https://github.com/${{ github.repository }}/blob/HEAD/README.md).*
 
             **Full Changelog**: ${{ steps.changelog.outputs.COMPARE_URL }}
           files: |
