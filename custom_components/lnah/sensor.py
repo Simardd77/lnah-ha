@@ -57,6 +57,17 @@ def _last_state(d: dict[str, Any]) -> str | None:
     return f"{g['result']} {g['team_score']}-{g['opponent_score']}"
 
 
+def _count(d: dict[str, Any], key: str) -> int | None:
+    """Number of rows of a list, None while the page has not been read."""
+    rows = d.get(key)
+    return None if rows is None else len(rows)
+
+
+def _with_teams(d: dict[str, Any], attrs: dict[str, Any]) -> dict[str, Any]:
+    """Add the compact team list the cards use to find logos and names."""
+    return {**attrs, "teams": d.get("teams_view", {}), "team_id": d.get("team_id")}
+
+
 def _remaining(rows: list[dict[str, Any]]) -> int | None:
     return sum(1 for g in rows if not g["final"]) or None
 
@@ -140,6 +151,50 @@ SENSORS: tuple[LNAHSensorDescription, ...] = (
         big=True,
         value_fn=lambda d: _remaining(d.get("schedule", [])),
         attrs_fn=lambda d: {"games": d.get("schedule", [])},
+    ),
+    LNAHSensorDescription(
+        key="league_leaders",
+        big=True,
+        value_fn=lambda d: _count(d, "skaters"),
+        attrs_fn=lambda d: _with_teams(
+            d, {"skaters": d.get("skaters") or [], "goalies": d.get("goalies") or []}
+        ),
+    ),
+    LNAHSensorDescription(
+        key="weekly_stars",
+        big=True,
+        value_fn=lambda d: (d["stars"][0]["week"] if d.get("stars") else None),
+        attrs_fn=lambda d: _with_teams(d, {"weeks": d.get("stars") or []}),
+    ),
+    LNAHSensorDescription(
+        key="suspensions",
+        big=True,
+        value_fn=lambda d: _count(d, "suspensions"),
+        attrs_fn=lambda d: _with_teams(d, {"suspensions": d.get("suspensions") or []}),
+    ),
+    LNAHSensorDescription(
+        key="transactions",
+        big=True,
+        value_fn=lambda d: _count(d, "transactions"),
+        attrs_fn=lambda d: _with_teams(
+            d, {"transactions": d.get("transactions") or []}
+        ),
+    ),
+    LNAHSensorDescription(
+        key="protected_players",
+        big=True,
+        value_fn=lambda d: _count(d, "protected"),
+        attrs_fn=lambda d: _with_teams(d, {"players": d.get("protected") or []}),
+    ),
+    LNAHSensorDescription(
+        key="roster",
+        big=True,
+        value_fn=lambda d: (
+            len(d["profile"]["players"]) + len(d["profile"]["goalies"])
+            if d.get("profile")
+            else None
+        ),
+        attrs_fn=lambda d: _with_teams(d, dict(d.get("profile") or {})),
     ),
     LNAHSensorDescription(
         key="league_schedule_list",

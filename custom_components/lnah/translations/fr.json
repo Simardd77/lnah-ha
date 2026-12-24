@@ -16,20 +16,66 @@
   },
   "entity": {
     "sensor": {
-      "next_game": {"name": "Prochain match"},
-      "next_opponent": {"name": "Prochain adversaire"},
-      "last_game": {"name": "Dernier match"},
-      "league_rank": {"name": "Rang dans la ligue"},
-      "points": {"name": "Points"},
-      "games_played": {"name": "Matchs joués"},
-      "wins": {"name": "Victoires"},
-      "losses": {"name": "Défaites"},
-      "goals_for": {"name": "Buts pour"},
-      "goals_against": {"name": "Buts contre"},
-      "streak": {"name": "Séquence"},
-      "standings": {"name": "Classement"},
-      "schedule_list": {"name": "Calendrier"},
-      "league_schedule_list": {"name": "Calendrier de la ligue"}
+      "next_game": {
+        "name": "Prochain match"
+      },
+      "next_opponent": {
+        "name": "Prochain adversaire"
+      },
+      "last_game": {
+        "name": "Dernier match"
+      },
+      "league_rank": {
+        "name": "Rang dans la ligue"
+      },
+      "points": {
+        "name": "Points"
+      },
+      "games_played": {
+        "name": "Matchs joués"
+      },
+      "wins": {
+        "name": "Victoires"
+      },
+      "losses": {
+        "name": "Défaites"
+      },
+      "goals_for": {
+        "name": "Buts pour"
+      },
+      "goals_against": {
+        "name": "Buts contre"
+      },
+      "streak": {
+        "name": "Séquence"
+      },
+      "standings": {
+        "name": "Classement"
+      },
+      "schedule_list": {
+        "name": "Calendrier"
+      },
+      "league_schedule_list": {
+        "name": "Calendrier de la ligue"
+      },
+      "league_leaders": {
+        "name": "Meneurs de la ligue"
+      },
+      "weekly_stars": {
+        "name": "Étoiles de la semaine"
+      },
+      "suspensions": {
+        "name": "Suspensions"
+      },
+      "transactions": {
+        "name": "Transactions"
+      },
+      "protected_players": {
+        "name": "Joueurs protégés"
+      },
+      "roster": {
+        "name": "Effectif"
+      }
     }
   }
 }

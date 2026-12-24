@@ -136,3 +136,121 @@ def test_game_window():
     assert h.in_game_window(games, start - timedelta(minutes=30), before, after)
     assert not h.in_game_window(games, start - timedelta(hours=2), before, after)
     assert not h.in_game_window(games, start + timedelta(hours=5), before, after)
+
+
+def _page(name):
+    return (FIX / f"{name}.html").read_text(encoding="utf-8")
+
+
+def test_schedule_gives_the_season_identifiers(schedule):
+    assert set(schedule["season"]) == {"season", "subSeason", "category"}
+    assert all(schedule["season"].values())
+
+
+def test_tables_survive_rows_that_are_never_closed():
+    html = (
+        '<table class="statistic_displayer"><thead><tr><th>A</th><th>B</th></tr>'
+        "</thead><tbody><tr><td>1</td><td>2</td><tr><td>3</td><td>4</td></tbody></table>"
+    )
+    table = h.read_tables(html)[0]
+    assert table["headers"] == ["A", "B"]
+    assert [[c["text"] for c in r] for r in table["rows"]] == [["1", "2"], ["3", "4"]]
+
+
+def test_players():
+    rows = h.parse_players(_page("joueurs"))
+    assert len(rows) == 6
+    first = rows[0]
+    assert first["rank"] == 1 and first["pts"] == first["g"] + first["a"]
+    assert first["name"] and "," not in first["name"]
+    assert first["team_id"] and first["abbr"]
+    assert isinstance(first["avg"], float)
+    assert isinstance(first["rookie"], bool)
+    assert [r["pts"] for r in rows] == sorted((r["pts"] for r in rows), reverse=True)
+
+
+def test_goalies():
+    rows = h.parse_goalies(_page("gardiens"))
+    assert len(rows) == 4
+    first = rows[0]
+    assert 0 < first["sv_pct"] < 1
+    assert first["gaa"] > 0
+    assert first["gp"] >= first["wins"] + first["losses"]
+    assert first["team_id"]
+
+
+def test_stars_newest_week_first():
+    weeks = h.parse_stars(_page("etoiles"))
+    assert len(weeks) == 2
+    assert weeks[0]["id"] > weeks[1]["id"]
+    assert weeks[0]["week"] == weeks[1]["week"] + 1
+    for week in weeks:
+        assert [s["rank"] for s in week["stars"]] == [1, 2, 3]
+        assert all(s["name"] and s["team_id"] for s in week["stars"])
+    assert weeks[0]["stars"][0]["title"] == "Première étoile"
+
+
+def test_suspensions_and_team_ids(schedule):
+    rows = h.parse_suspensions(_page("suspensions"))
+    assert rows and all(r["games"] >= r["served"] for r in rows)
+    named = h.with_team_ids(rows, schedule["teams"])
+    assert all(r["team_id"] in schedule["teams"] for r in named)
+
+
+def test_transactions_map_logos_to_teams(schedule, standings):
+    rows = h.parse_transactions(_page("transactions"))
+    assert len(rows) == 6
+    assert rows[0]["number"] > rows[-1]["number"]
+    assert rows[0]["date"] and rows[0]["date"].startswith("20")
+    trades = h.trades_view(rows, schedule["teams"])
+    assert all(t["a"]["team_id"] in schedule["teams"] for t in trades)
+    assert all(t["b"]["team_id"] in schedule["teams"] for t in trades)
+    assert all(t["a"]["items"] and t["b"]["items"] for t in trades)
+
+
+def test_french_dates():
+    assert h._fr_date("21 décembre 2026") == "2026-12-21"
+    assert h._fr_date("1 août 2026") == "2026-08-01"
+    assert h._fr_date("31 février 2026") is None
+    assert h._fr_date("bientôt") is None
+
+
+def test_protected_players_have_no_age():
+    rows = h.parse_protected(_page("proteges"))
+    assert len(rows) == 8
+    assert set(rows[0]) == {"name", "team_id", "team_name", "pos"}
+    assert all(r["team_id"] for r in rows)
+
+
+def test_team_profile_reads_the_figures_of_the_team_only():
+    profile = h.parse_team_profile(_page("equipe"))
+    stats = profile["team_stats"]
+    assert (
+        stats["gp"]
+        == stats["wins"] + stats["losses"] + stats["ot_losses"] + stats["so_losses"]
+    )
+    assert 0 < stats["pp_pct"] < 100
+    first = profile["players"][0]
+    # The first player moved between teams: the row shows the figures of this team.
+    assert first["name"] == "Louis-Philippe Denis"
+    assert first["gp"] == 4 and first["pts"] == 4
+    assert all("-->" not in p["name"] for p in profile["players"])
+    assert profile["goalies"] and profile["staff"]
+    assert any(s["role"] == "Entraîneur-Chef" for s in profile["staff"])
+
+
+@pytest.mark.parametrize(
+    "parser",
+    [
+        "parse_players",
+        "parse_goalies",
+        "parse_stars",
+        "parse_suspensions",
+        "parse_transactions",
+        "parse_protected",
+        "parse_team_profile",
+    ],
+)
+def test_unexpected_pages_raise_for_every_reader(parser):
+    with pytest.raises(h.ParseError):
+        getattr(h, parser)("<html><body>nothing</body></html>")

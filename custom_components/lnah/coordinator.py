@@ -28,18 +28,26 @@ from .helpers import (
     played_count,
     standing_for,
     team_view,
+    teams_view,
+    trades_view,
+    with_team_ids,
 )
 
 _LOGGER = logging.getLogger(__name__)
 
 
 class LNAHCoordinator(DataUpdateCoordinator[dict[str, Any]]):
-    """Schedule, results and standings of the league.
+    """Schedule, results, standings and the league statistics.
 
     The coordinator wakes up every 15 minutes but only reads the site once a
     day, and at every wake-up from 1 h before to 4 h after a game. The
-    standings page is read again only when a game has finished since the last
-    read, or after a day.
+    standings and the statistics pages (players, goalies, weekly stars,
+    suspensions, the team profile) are read again only when a game has
+    finished since the last read, or after a day. The trades and the list of
+    protected players change rarely: once a day.
+
+    A page of statistics that cannot be read keeps its previous content and
+    never stops the schedule and the standings from updating.
     """
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, api: LNAHApi) -> None:
@@ -54,10 +62,12 @@ class LNAHCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.team_id: str = str(entry.data[CONF_TEAM_ID])
         self._schedule_at = 0.0
         self._standings_at = 0.0
+        self._daily_at = 0.0
         self._played = -1
         self._was_active = False
         self._games: list[dict[str, Any]] = []
         self._standings: list[dict[str, Any]] = []
+        self._extras: dict[str, Any] = {}
 
     def _active(self) -> bool:
         return in_game_window(
@@ -66,6 +76,25 @@ class LNAHCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             timedelta(seconds=ACTIVE_BEFORE),
             timedelta(seconds=ACTIVE_AFTER),
         ) or any(g["live"] for g in self._games)
+
+    async def _try(self, key: str, call) -> None:
+        try:
+            self._extras[key] = await call
+        except LNAHApiError as err:
+            _LOGGER.warning(
+                "Could not read %s, keeping the previous value: %s", key, err
+            )
+
+    async def _refresh_extras(self, season: dict[str, str], daily: bool) -> None:
+        await self._try("players", self.api.players(season))
+        await self._try("goalies", self.api.goalies(season))
+        await self._try("stars", self.api.stars(season))
+        await self._try("suspensions", self.api.suspensions(season))
+        await self._try("profile", self.api.team_profile(season, self.team_id))
+        if daily:
+            await self._try("transactions", self.api.transactions(season))
+            await self._try("protected", self.api.protected(season))
+            self._daily_at = time.monotonic()
 
     async def _async_update_data(self) -> dict[str, Any]:
         active = self._active()
@@ -83,6 +112,8 @@ class LNAHCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self._standings = await self.api.standings(teams)
                 self._standings_at = time.monotonic()
                 self._played = played
+                daily = time.monotonic() - self._daily_at >= DAILY_INTERVAL
+                await self._refresh_extras(schedule["season"], daily)
             else:
                 # The logos come with the standings page: keep the ones known.
                 known = {str(r["team_id"]): r for r in self._standings}
@@ -94,9 +125,11 @@ class LNAHCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._games = games
         view = team_view(games, teams, self.team_id)
         upcoming, last = next_and_last(view)
+        extras = self._extras
         return {
             "team_id": self.team_id,
             "teams": teams,
+            "teams_view": teams_view(teams),
             "games": games,
             "schedule": view,
             "league_schedule": league_view(games, teams),
@@ -104,4 +137,19 @@ class LNAHCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "last": last,
             "standing": standing_for(self._standings, self.team_id),
             "standings": self._standings,
+            "skaters": extras.get("players"),
+            "goalies": extras.get("goalies"),
+            "stars": extras.get("stars"),
+            "suspensions": (
+                with_team_ids(extras["suspensions"], teams)
+                if "suspensions" in extras
+                else None
+            ),
+            "transactions": (
+                trades_view(extras["transactions"], teams)
+                if "transactions" in extras
+                else None
+            ),
+            "protected": extras.get("protected"),
+            "profile": extras.get("profile"),
         }
