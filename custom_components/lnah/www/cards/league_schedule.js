@@ -14,14 +14,14 @@ class LnahLeagueScheduleCard extends LnahCard {
     .tm { display:flex; align-items:center; gap: 8px; min-width:0; font-weight:600; }
     .tm.r { flex-direction: row-reverse; text-align: right; }
     .tm img { height: 28px; width: 28px; object-fit: contain; flex: none; }
-    .tm span { overflow:hidden; text-overflow: ellipsis; white-space:nowrap; }
+    .tm span { line-height: 1.15; overflow-wrap: anywhere; }
     .tm.lose { opacity: .55; font-weight: 400; }
     .c { text-align:center; font-variant-numeric: tabular-nums; }
     .c .s { font-weight:700; font-size:1.05em; }
     .c .x { font-size:.72em; color: var(--secondary-text-color); }
     ha-card { container-type: inline-size; }
     /* Narrow card: the logos identify the teams, the names would be cut. */
-    @container (max-width: 440px) { .tm span { display: none; } .m { grid-template-columns: 40px 1fr 40px; } }
+    @container (max-width: 420px) { .tm span { display: none; } .m { grid-template-columns: 40px 1fr 40px; } }
     .c .live { color: var(--error-color, #db4437); font-weight:700; font-size:.8em; }
   `;
 
