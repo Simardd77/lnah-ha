@@ -84,7 +84,7 @@ The integration is set up entirely from the interface.
 
 To follow another team, add the integration again: each team is its own entry. There are no options.
 
-Entity IDs are built from your team name and from the language of your instance when you add the integration, for example `sensor.bataillon_st_hyacinthe_standings` on an English instance. Look yours up in **Settings → Devices & services → Entities**. The examples below use that one: replace it with yours.
+Entity IDs are built from your team name and from the language of your instance when you add the integration, for example `sensor.eperviers_sorel_tracy_standings` on an English instance. Look yours up in **Settings → Devices & services → Entities**. The examples below use that one: replace it with yours.
 
 ## Entities
 
@@ -110,7 +110,7 @@ The screenshots use the real 2026-27 data of the league as it was on December 23
 
 ```yaml
 type: custom:lnah-standings-card
-entity: sensor.bataillon_st_hyacinthe_standings
+entity: sensor.eperviers_sorel_tracy_standings
 columns: [gp, w, l, otl, sol, pts, gf, ga, diff, strk]
 ```
 
@@ -124,7 +124,7 @@ Options: `columns` (`gp`, `w`, `l`, `otl`, `sol`, `pts`, `gf`, `ga`, `diff`, `pc
 
 ```yaml
 type: custom:lnah-schedule-card
-entity: sensor.bataillon_st_hyacinthe_standings
+entity: sensor.eperviers_sorel_tracy_standings
 limit: 8
 ```
 
@@ -138,7 +138,7 @@ Options: `mode` (`tabs`, `upcoming`, `past` or `all`), `limit` (8), `card_title`
 
 ```yaml
 type: custom:lnah-league-schedule-card
-entity: sensor.bataillon_st_hyacinthe_standings
+entity: sensor.eperviers_sorel_tracy_standings
 limit: 12
 ```
 

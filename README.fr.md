@@ -84,7 +84,7 @@ Tout se fait depuis l'interface.
 
 Pour suivre une autre équipe, ajoutez l'intégration de nouveau : chaque équipe a sa propre entrée. Il n'y a pas d'options.
 
-Les identifiants d'entité sont construits avec le nom de votre équipe et la langue de votre instance au moment de l'ajout, par exemple `sensor.bataillon_st_hyacinthe_classement` sur une instance en français. Retrouvez les vôtres dans **Paramètres → Appareils et services → Entités**. Les exemples ci-dessous utilisent celui-là : remplacez-le par le vôtre.
+Les identifiants d'entité sont construits avec le nom de votre équipe et la langue de votre instance au moment de l'ajout, par exemple `sensor.eperviers_sorel_tracy_classement` sur une instance en français. Retrouvez les vôtres dans **Paramètres → Appareils et services → Entités**. Les exemples ci-dessous utilisent celui-là : remplacez-le par le vôtre.
 
 ## Entités
 
@@ -110,7 +110,7 @@ Les captures utilisent les vraies données 2026-2027 de la ligue au 23 décembre
 
 ```yaml
 type: custom:lnah-standings-card
-entity: sensor.bataillon_st_hyacinthe_classement
+entity: sensor.eperviers_sorel_tracy_classement
 columns: [gp, w, l, otl, sol, pts, gf, ga, diff, strk]
 ```
 
@@ -124,7 +124,7 @@ Options : `columns` (`gp`, `w`, `l`, `otl`, `sol`, `pts`, `gf`, `ga`, `diff`, `p
 
 ```yaml
 type: custom:lnah-schedule-card
-entity: sensor.bataillon_st_hyacinthe_classement
+entity: sensor.eperviers_sorel_tracy_classement
 limit: 8
 ```
 
@@ -138,7 +138,7 @@ Options : `mode` (`tabs`, `upcoming`, `past` ou `all`), `limit` (8), `card_title
 
 ```yaml
 type: custom:lnah-league-schedule-card
-entity: sensor.bataillon_st_hyacinthe_classement
+entity: sensor.eperviers_sorel_tracy_classement
 limit: 12
 ```
 
