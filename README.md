@@ -24,6 +24,7 @@ Intégration Home Assistant qui suit une équipe de la Ligue nord-américaine de
 - [Configuration](#configuration)
 - [Entités](#entités)
 - [Cartes](#cartes)
+- [Ajouter le calendrier à iCloud ou à Google Agenda](#ajouter-le-calendrier-à-icloud-ou-à-google-agenda)
 - [Dépannage](#dépannage)
 - [Source des données et limites](#source-des-données-et-limites)
 - [Développement](#développement)
@@ -35,7 +36,7 @@ Intégration Home Assistant qui suit une équipe de la Ligue nord-américaine de
 - **Prochain match** (un horodatage, utilisable dans des automatisations) avec l'adversaire, l'aréna, le lien de diffusion et le lien des billets
 - **Dernier résultat** (par exemple `W 4-3`, `OTL 2-3`) et le rang, les points, la fiche, les buts et la séquence de l'équipe
 - Le **classement**, et le **calendrier et les résultats** de votre équipe et de toute la ligue
-- Un **calendrier** avec les matchs de votre équipe, pour la carte calendrier de Home Assistant et pour les automatisations
+- Un **calendrier** avec les matchs de votre équipe, pour la carte calendrier de Home Assistant et pour les automatisations, et un **flux** auquel s'abonner depuis iCloud, Google Agenda ou Outlook
 - **Neuf cartes de tableau de bord**, chargées automatiquement, en français et en anglais, qui s'adaptent à toutes les largeurs
 - Les **meneurs de la ligue** (patineurs et gardiens), les **étoiles de la semaine**, l'**effectif** de votre équipe avec ses statistiques, les **suspensions**, les **transactions** et les **joueurs protégés**
 - Une entrée par équipe : suivez autant d'équipes que vous voulez
@@ -229,6 +230,45 @@ limit: 20
 ```
 
 Options : `limit` (20, le reste est résumé par « et N autres »), `team_id` (l'équipe dont l'onglet s'ouvre en premier), `show_photo` (`true`), `card_title`.
+
+## Ajouter le calendrier à iCloud ou à Google Agenda
+
+Home Assistant n'expose pas ses calendriers sous une forme qu'une application d'agenda sait lire. L'intégration publie donc elle-même un **flux iCalendar**, auquel iCloud, Google Agenda et Outlook peuvent s'abonner. Rien n'est à activer : un secret est créé avec chaque équipe, ce qui rend le flux disponible tout de suite.
+
+### Récupérer l'adresse
+
+**Paramètres → Appareils et services → LNAH → Configurer**. L'écran affiche l'adresse complète :
+
+```
+https://<votre Home Assistant>/api/lnah/ics/<id>/<secret>.ics
+```
+
+Copiez-la. Elle reste la même après une mise à jour, un redémarrage ou un changement de réglages.
+
+### S'abonner depuis un iPhone ou un iPad
+
+1. Réglages → **Apps** → Calendrier → Comptes *(iOS 17 et antérieur : Réglages → Calendrier → Comptes)*
+2. Ajouter un compte → **Autre**
+3. **Ajouter un calendrier avec abonnement**
+4. Coller l'adresse
+
+Pour que l'abonnement se retrouve sur tous vos appareils Apple au lieu de rester sur ce seul téléphone, ajoutez-le plutôt depuis l'application Calendrier sur macOS, en choisissant l'emplacement **iCloud**.
+
+### S'abonner depuis Google Agenda ou Outlook
+
+Dans Google Agenda : **Autres agendas** → **+** → **À partir de l'URL**. Dans Outlook : **Ajouter un calendrier** → **S'abonner à partir du web**. Google actualise un calendrier abonné à son rythme, souvent toutes les quelques heures seulement : un nouveau résultat peut donc apparaître en retard.
+
+### Trois points à connaître
+
+**L'adresse doit être joignable depuis l'appareil.** Avec une adresse locale, la synchronisation ne fonctionnera qu'à la maison. Pour qu'elle vous suive partout, Home Assistant doit avoir une URL externe dans Paramètres → Système → Réseau : Nabu Casa Cloud, ou un reverse proxy en HTTPS.
+
+**Cette adresse tient lieu de mot de passe.** L'accès n'est pas authentifié, et il ne peut pas l'être : une application d'agenda ne sait pas présenter un jeton Home Assistant. Quiconque possède l'adresse peut consulter le calendrier, en lecture seule. Il contient des matchs et des résultats publics, donc l'enjeu reste modeste, mais traitez-la comme un secret. Si vous l'avez partagée par erreur, cochez **Renouveler le secret** sur ce même écran : les abonnements existants cessent aussitôt de fonctionner, et il faut vous réabonner avec la nouvelle adresse.
+
+**Les heures sont locales.** Elles sont écrites dans le fuseau horaire de Home Assistant, sans fuseau ni « Z », donc Calendrier d'Apple les affiche telles quelles, sans ligne « GMT ». Un abonné situé dans un autre fuseau voit la même heure sur sa montre.
+
+### Ce que contient le flux
+
+Un événement par match de la saison, avec les mêmes titres que le calendrier de Home Assistant : `Équipe vs Adversaire` à domicile et `Équipe @ Adversaire` à l'extérieur, avec le résultat quand le match est terminé. Le lieu est l'aréna, et la description contient les liens de diffusion et de billets. Un match dure 3 heures, et un match annulé n'y figure pas. Les événements sont marqués comme libres : les matchs ne vous font pas paraître occupé.
 
 ## Dépannage
 

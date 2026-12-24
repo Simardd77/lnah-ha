@@ -82,5 +82,16 @@
         "name": "Schedule"
       }
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Calendar feed",
+        "description": "Subscribe your phone or your calendar to this address to see the games of the team in its calendar app.\n\n**{url}**\n\nOn an iPhone: Settings > Apps > Calendar > Accounts > Add Account > Other > Add Subscribed Calendar. In Google Calendar: Other calendars > + > From URL.\n\nThis address works as a password: anyone who has it can read the calendar, read-only. Renew the secret if you shared it by mistake: the existing subscriptions then stop working.",
+        "data": {
+          "rotate_secret": "Renew the secret"
+        }
+      }
+    }
   }
 }

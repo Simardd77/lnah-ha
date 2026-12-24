@@ -15,8 +15,10 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
 from .api import LNAHApi
-from .const import DOMAIN, FRONTEND_URL, VERSION
+from .const import CONF_FEED_SECRET, DOMAIN, FRONTEND_URL, VERSION
 from .coordinator import LNAHCoordinator
+from .helpers import new_feed_secret
+from .http import LNAHIcsView
 
 PLATFORMS = [Platform.SENSOR, Platform.CALENDAR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -45,6 +47,7 @@ class LNAHStaticView(HomeAssistantView):
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Serve the LNAH cards and load them in every dashboard."""
     hass.http.register_view(LNAHStaticView())
+    hass.http.register_view(LNAHIcsView(hass))
     add_extra_js_url(hass, f"{FRONTEND_URL}/lnah-cards.js?v={VERSION}")
     return True
 
@@ -58,6 +61,11 @@ def make_api(hass: HomeAssistant) -> LNAHApi:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: LNAHConfigEntry) -> bool:
+    if not entry.data.get(CONF_FEED_SECRET):
+        # An entry made before the calendar feed existed gets its secret now.
+        hass.config_entries.async_update_entry(
+            entry, data={**entry.data, CONF_FEED_SECRET: new_feed_secret()}
+        )
     coordinator = LNAHCoordinator(hass, entry, make_api(hass))
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
