@@ -1,0 +1,23 @@
+"""Constants for the LNAH integration."""
+
+from __future__ import annotations
+
+DOMAIN = "lnah"
+VERSION = "0.1.0"
+FRONTEND_URL = "/lnah_static"
+
+BASE_URL = "https://www.lnah.com/fr/stats"
+SCHEDULE_URL = f"{BASE_URL}/horaire.html"
+STANDINGS_URL = f"{BASE_URL}/classement.html"
+# Identifies the integration to the league's server.
+USER_AGENT = (
+    "lnah-ha (Home Assistant integration; https://github.com/Simardd77/lnah-ha)"
+)
+
+CONF_TEAM_ID = "team_id"
+CONF_TEAM_NAME = "team_name"
+
+WAKE_INTERVAL = 15 * 60  # seconds between checks; most of them make no request
+DAILY_INTERVAL = 24 * 3600  # seconds, when no game is close
+ACTIVE_BEFORE = 1 * 3600  # read every 15 min from 1 h before a game...
+ACTIVE_AFTER = 4 * 3600  # ...until 4 h after it started
