@@ -226,10 +226,13 @@ export class LnahCard extends HTMLElement {
     this._bind();
   }
 
+  // `card_title` replaces the title, `show_title: false` hides it. Cards of a team
+  // can define defaultTitle(st, hass), for example "Schedule - Team name".
   _header(st) {
     const c = this._config;
-    if (!c.card_title && !c.title) return "";
-    return `<div class="title">${esc(c.card_title || c.title)}</div>`;
+    if (c.show_title === false) return "";
+    const title = c.card_title || c.title || this.defaultTitle?.(st, this._hass);
+    return title ? `<div class="title">${esc(title)}</div>` : "";
   }
 
   _bind() {

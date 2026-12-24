@@ -50,6 +50,10 @@ class LnahScheduleCard extends LnahCard {
     }).join("");
     return `${tabs}<div class="wrap">${rows}</div>`;
   }
+  defaultTitle(st, hass) {
+    const name = st.attributes.team_name;
+    return name ? `${t(hass, "schedule")} - ${name}` : "";
+  }
   static sizeHint = 6;
 }
 define("lnah-schedule-card", LnahScheduleCard, { name: "LNAH schedule", description: "Upcoming games and results of an LNAH team" });

@@ -45,6 +45,10 @@ class LnahRosterCard extends LnahCard {
       ? `<div class="grp">${esc(t(hass, "staff"))}</div>${staff.map((s) => `<div class="staff"><span>${esc(s.name)}</span><span>${esc(posText(hass, s.role))}</span></div>`).join("")}` : "";
     return `<div class="wrap">${section(t(hass, "forwards"), fwd)}${section(t(hass, "defense"), def)}${goalieSection}${staffSection}</div>`;
   }
+  defaultTitle(st, hass) {
+    const name = st.attributes.team_name;
+    return name ? `${t(hass, "roster")} - ${name}` : "";
+  }
   static sizeHint = 16;
 }
 define("lnah-roster-card", LnahRosterCard, { name: "LNAH roster", description: "Players, goalies and staff of a team" });
