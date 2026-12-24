@@ -1,0 +1,35 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LNAH",
+        "description": "Choisissez l'équipe à suivre. Ajoutez l'intégration de nouveau pour suivre une autre équipe. Les données sont lues sur les pages publiques de lnah.com.",
+        "data": {
+          "team_id": "Équipe"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Cette équipe est déjà configurée.",
+      "cannot_connect": "Impossible de lire le site de la LNAH."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_game": {"name": "Prochain match"},
+      "next_opponent": {"name": "Prochain adversaire"},
+      "last_game": {"name": "Dernier match"},
+      "league_rank": {"name": "Rang dans la ligue"},
+      "points": {"name": "Points"},
+      "games_played": {"name": "Matchs joués"},
+      "wins": {"name": "Victoires"},
+      "losses": {"name": "Défaites"},
+      "goals_for": {"name": "Buts pour"},
+      "goals_against": {"name": "Buts contre"},
+      "streak": {"name": "Séquence"},
+      "standings": {"name": "Classement"},
+      "schedule_list": {"name": "Calendrier"},
+      "league_schedule_list": {"name": "Calendrier de la ligue"}
+    }
+  }
+}

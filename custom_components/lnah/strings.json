@@ -1,0 +1,35 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "LNAH",
+        "description": "Choose the team to follow. Add the integration again to follow another team. The data is read from the public pages of lnah.com.",
+        "data": {
+          "team_id": "Team"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This team is already configured.",
+      "cannot_connect": "Unable to read the LNAH website."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "next_game": {"name": "Next game"},
+      "next_opponent": {"name": "Next opponent"},
+      "last_game": {"name": "Last game"},
+      "league_rank": {"name": "League rank"},
+      "points": {"name": "Points"},
+      "games_played": {"name": "Games played"},
+      "wins": {"name": "Wins"},
+      "losses": {"name": "Losses"},
+      "goals_for": {"name": "Goals for"},
+      "goals_against": {"name": "Goals against"},
+      "streak": {"name": "Streak"},
+      "standings": {"name": "Standings"},
+      "schedule_list": {"name": "Schedule"},
+      "league_schedule_list": {"name": "League schedule"}
+    }
+  }
+}
