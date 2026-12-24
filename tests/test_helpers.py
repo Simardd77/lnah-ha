@@ -273,3 +273,29 @@ def test_photos_of_players_goalies_stars_and_staff_pages():
     assert profile["players"][0]["photo"].startswith("https://")
     assert h.parse_suspensions(_page("suspensions"))[0]["photo"].startswith("https://")
     assert h.parse_protected(_page("proteges"))[0]["photo"].startswith("https://")
+
+
+def test_calendar_events(schedule, standings):
+    team_id = schedule["games"][0]["home_id"]
+    view = h.team_view(schedule["games"], schedule["teams"], team_id)
+    events = h.calendar_events(view, "Team")
+    assert len(events) == len(view)
+    assert all(e["end"] - e["start"] == h.GAME_LENGTH for e in events)
+    assert [e["start"] for e in events] == sorted(e["start"] for e in events)
+    first = events[0]
+    assert first["summary"].startswith("Team vs ")  # first game: at home
+    assert "(" in first["summary"]  # a final game shows its result
+    assert first["location"]
+
+
+def test_calendar_leaves_cancelled_games_out_and_lists_links():
+    base = {
+        "date": "2026-12-27T20:00:00+00:00", "home": False, "opponent_name": "Rival",
+        "final": False, "result": None, "team_score": None, "opponent_score": None,
+        "venue": "Arena", "status": "scheduled", "broadcast": "https://tv", "tickets": None,
+    }  # fmt: skip
+    cancelled = {**base, "status": "cancelled"}
+    events = h.calendar_events([base, cancelled], "Team")
+    assert len(events) == 1
+    assert events[0]["summary"] == "Team @ Rival"
+    assert events[0]["description"] == "https://tv"

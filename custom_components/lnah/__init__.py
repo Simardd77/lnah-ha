@@ -18,7 +18,7 @@ from .api import LNAHApi
 from .const import DOMAIN, FRONTEND_URL, VERSION
 from .coordinator import LNAHCoordinator
 
-PLATFORMS = [Platform.SENSOR]
+PLATFORMS = [Platform.SENSOR, Platform.CALENDAR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 WWW = Path(__file__).parent / "www"
 

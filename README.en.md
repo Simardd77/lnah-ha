@@ -35,6 +35,7 @@ Home Assistant integration that follows one team of the Ligue nord-américaine d
 - **Next game** (a timestamp, usable in automations) with the opponent, the arena, the broadcast link and the ticket link
 - **Last result** (for example `W 4-3`, `OTL 2-3`) and the team's rank, points, record, goals and streak
 - The **standings**, and the **schedule and results** of your team and of the whole league
+- A **calendar** with the games of your team, for the Home Assistant calendar card and for automations
 - **Nine dashboard cards**, loaded automatically, in English and French, that fit any width
 - **League leaders** (skaters and goalies), the **weekly stars**, the **roster** of your team with its statistics, **suspensions**, **trades** and **protected players**
 - One entry per team: follow as many teams as you like
@@ -91,6 +92,7 @@ Entity IDs are built from your team name and from the language of your instance 
 
 | Platform | Entities |
 |---|---|
+| Calendar | The games and results of your team (3 hours per game, with the arena, and the broadcast and ticket links in the description) |
 | Sensor | Next game (timestamp, with the opponent, arena, broadcast and ticket links in its attributes), next opponent, last game (e.g. `W 4-3`, `OTL 2-3`), league rank, points, games played, wins, losses, goals for, goals against, streak (with the whole standings row in its attributes), standings, schedule, league schedule, league leaders (skaters and goalies), weekly stars, suspensions, trades, protected players, roster (players, goalies, staff and team statistics) |
 
 Entity names are translated in English and French. The standings and the two schedules carry their list in their attributes and are excluded from the recorder, so they do not grow your database.
