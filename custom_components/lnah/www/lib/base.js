@@ -95,7 +95,19 @@ export function findEntity(hass, config, key, check) {
   return null;
 }
 
+// Round photo of a player, or the initials when the league has no photo.
+export function avatar(photo, name, size = 28) {
+  const box = `width:${size}px;height:${size}px;`;
+  if (photo) return `<img class="avatar" style="${box}" src="${esc(photo)}" alt="">`;
+  const initials = String(name || "").split(/\s+/).map((w) => w[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
+  return `<span class="avatar ph" style="${box}line-height:${size}px;font-size:${Math.round(size * 0.4)}px">${esc(initials)}</span>`;
+}
+// Small team logo shown next to a name.
+export const mini = (logo) => (logo ? `<img class="mini" src="${esc(logo)}" alt="">` : "");
 export const BASE_CSS = `
+  .avatar { border-radius: 50%; object-fit: cover; flex: none; display: inline-block; vertical-align: middle; background: var(--divider-color); }
+  .avatar.ph { text-align: center; color: var(--secondary-text-color); font-weight: 600; }
+  .mini { height: 14px; width: 14px; object-fit: contain; vertical-align: -2px; margin-right: 4px; }
   :host { display: block; }
   ha-card { overflow: hidden; }
   .wrap { padding: 12px 16px 16px; }

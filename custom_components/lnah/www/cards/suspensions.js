@@ -1,13 +1,13 @@
-import { LnahCard, define, t, esc } from "../lib/base.js";
+import { LnahCard, define, t, esc, avatar, mini } from "../lib/base.js";
 
 class LnahSuspensionsCard extends LnahCard {
   static key = "suspensions";
   static check = (st) => Array.isArray(st.attributes.suspensions);
-  static defaults = {};
+  static defaults = { show_photo: true };
   static css = `
-    .s { display:grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items:center; padding: 8px 0; border-bottom: 1px solid var(--divider-color); }
+    .s { display:grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items:center; padding: 8px 0; border-bottom: 1px solid var(--divider-color); }
     .s:last-child { border-bottom: none; }
-    .s img { height: 26px; width: 26px; object-fit: contain; }
+    .s > img { height: 26px; width: 26px; object-fit: contain; }
     .s .n { font-weight: 600; line-height: 1.2; }
     .s .x { font-size: .78em; color: var(--secondary-text-color); font-weight: 400; }
     .s .r { text-align: right; font-variant-numeric: tabular-nums; }
@@ -22,8 +22,8 @@ class LnahSuspensionsCard extends LnahCard {
     const body = rows.map((r) => {
       const team = teams[r.team_id] || {};
       const served = r.served_games ? ` (${r.served_games.split("\n").join(", ")})` : "";
-      return `<div class="s"><img src="${esc(team.logo)}" alt="">
-        <div class="n">${esc(r.name)}<div class="x">${esc(team.name || r.team_name || "")}</div></div>
+      return `<div class="s">${this._config.show_photo ? avatar(r.photo, r.name, 40) : `<img src="${esc(team.logo)}" alt="">`}
+        <div class="n">${esc(r.name)}<div class="x">${this._config.show_photo ? mini(team.logo) : ""}${esc(team.name || r.team_name || "")}</div></div>
         <div class="r"><div class="a">${esc(t(hass, "susp_games", { n: r.games ?? "?" }))}</div><div class="b">${esc(t(hass, "susp_served", { n: r.served ?? 0 }))}${esc(served)}</div></div></div>`;
     }).join("");
     return `<div class="wrap">${body}</div>`;

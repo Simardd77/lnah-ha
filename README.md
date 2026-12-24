@@ -50,7 +50,7 @@ L'intégration n'a aucune dépendance Python à installer.
 
 ## Compatibilité
 
-C'est une **intégration**, pas un module complémentaire : elle s'exécute dans le processus de Home Assistant, avec tous les modes d'installation (Home Assistant OS, Container, Core, Supervised). Home Assistant doit pouvoir joindre `www.lnah.com`, et votre navigateur charge les logos des équipes depuis `www.publicationsports.com`.
+C'est une **intégration**, pas un module complémentaire : elle s'exécute dans le processus de Home Assistant, avec tous les modes d'installation (Home Assistant OS, Container, Core, Supervised). Home Assistant doit pouvoir joindre `www.lnah.com`, et votre navigateur charge les logos des équipes et les photos des joueurs depuis `www.publicationsports.com`.
 
 ## Installation
 
@@ -158,7 +158,7 @@ categories: [points, goals, assists, wins, save_percentage]
 limit: 10
 ```
 
-Options : `categories` (`points`, `goals`, `assists`, `plus_minus`, `penalty_minutes`, `power_play_goals`, `wins`, `save_percentage`, `goals_against_average`, `shutouts`), `limit` (10), `min_games` (5 : les gardiens qui ont moins de matchs sont exclus des classements du pourcentage d'arrêts et de la moyenne de buts contre), `highlight` (un identifiant d'équipe), `card_title`.
+Options : `show_photo` (`true`), `categories` (`points`, `goals`, `assists`, `plus_minus`, `penalty_minutes`, `power_play_goals`, `wins`, `save_percentage`, `goals_against_average`, `shutouts`), `limit` (10), `min_games` (5 : les gardiens qui ont moins de matchs sont exclus des classements du pourcentage d'arrêts et de la moyenne de buts contre), `highlight` (un identifiant d'équipe), `card_title`.
 
 ### Carte des étoiles de la semaine
 
@@ -172,7 +172,7 @@ entity: sensor.eperviers_sorel_tracy_standings
 weeks: 3
 ```
 
-Options : `weeks` (3, le nombre de semaines affichées en onglets), `card_title`.
+Options : `weeks` (3, le nombre de semaines affichées en onglets), `show_photo` (`true`), `card_title`.
 
 ### Carte de l'effectif
 
@@ -185,7 +185,7 @@ type: custom:lnah-roster-card
 entity: sensor.eperviers_sorel_tracy_standings
 ```
 
-Options : `show_staff` (`true`), `card_title`.
+Options : `show_staff` (`true`), `show_photo` (`true`), `card_title`.
 
 ### Carte des suspensions
 
@@ -198,7 +198,7 @@ type: custom:lnah-suspensions-card
 entity: sensor.eperviers_sorel_tracy_standings
 ```
 
-Option : `card_title`.
+Options : `show_photo` (`true`), `card_title`.
 
 ### Carte des transactions
 
@@ -226,7 +226,7 @@ entity: sensor.eperviers_sorel_tracy_standings
 limit: 20
 ```
 
-Options : `limit` (20, le reste est résumé par « et N autres »), `team_id` (l'équipe dont l'onglet s'ouvre en premier), `card_title`.
+Options : `limit` (20, le reste est résumé par « et N autres »), `team_id` (l'équipe dont l'onglet s'ouvre en premier), `show_photo` (`true`), `card_title`.
 
 ## Dépannage
 
@@ -236,7 +236,7 @@ Options : `limit` (20, le reste est résumé par « et N autres »), `team_id` (
 | « Entité LNAH introuvable » dans une carte | Indiquez `entity` avec n'importe quelle entité de votre équipe |
 | Les capteurs sont indisponibles et le journal mentionne « Unexpected page layout » | La ligue a changé son site. Ouvrez un ticket avec le journal : le lecteur refuse de deviner plutôt que d'afficher de fausses données |
 | Le résultat d'un match tarde | L'intégration lit le site aux 15 minutes, de 1 heure avant un match jusqu'à 4 heures après son début, et la ligue peut mettre plus de temps à inscrire le pointage |
-| Des logos manquent | Ils se chargent depuis `www.publicationsports.com` dans votre navigateur : vérifiez qu'un bloqueur de publicité ou un filtre DNS ne les bloque pas |
+| Des logos ou des photos manquent | Ils se chargent depuis `www.publicationsports.com` dans votre navigateur : vérifiez qu'un bloqueur de publicité ou un filtre DNS ne les bloque pas |
 | Quelque chose semble faux dans les données | Activez **Activer la journalisation de débogage** sur la page de l'intégration (**Paramètres → Appareils et services → LNAH**), reproduisez le problème, puis téléchargez le journal au même endroit et joignez-le à votre ticket |
 
 ## Source des données et limites
@@ -246,7 +246,7 @@ La LNAH n'a pas d'API publique. L'intégration lit deux pages publiques du site 
 - Le site est lu une fois par jour. De 1 heure avant à 4 heures après le début d'un match quelconque, il est lu aux 15 minutes, et les pages du classement et des statistiques seulement quand un match s'est terminé depuis la dernière lecture. Les transactions et les joueurs protégés changent rarement : ils sont lus une fois par jour.
 - Pages lues : `horaire.html` (calendrier), `classement.html` (classement), `classement_joueur.html` et `classement_gardien.html` (patineurs et gardiens), `index.html` (étoiles de la semaine), `dossier_equipe.html` (l'effectif de votre équipe), `suspension.html`, `transactions.html` et `joueurs_proteges.html`. Cela représente environ 40 Ko pour le calendrier, 29 Ko pour le classement, 113 Ko pour les patineurs et moins de 40 Ko pour chacune des autres pages, compressées.
 - Les pages que le `robots.txt` du site exclut (feuilles de match, sommaires, profils de joueurs) ne sont jamais lues. Il n'y a donc **ni buts, ni pénalités, ni alignements d'un match**, et aucune page d'un seul joueur : les statistiques des joueurs viennent seulement des classements publics.
-- Les photos et les âges que certaines pages montrent ne sont pas conservés. Seuls les noms, les équipes, les positions et les statistiques le sont.
+- Les photos des joueurs sont affichées par les cartes : votre navigateur les charge depuis `www.publicationsports.com`, l'intégration n'en garde que l'adresse. Quand la ligue n'a pas de photo pour un joueur, la carte affiche ses initiales. Les âges que certaines pages montrent ne sont pas conservés.
 - Une page de statistiques qui ne peut pas être lue garde son contenu précédent et n'empêche pas le calendrier et le classement de se mettre à jour.
 - Il n'y a pas de suivi détaillé en direct. Pendant un match, les cartes montrent le pointage que la page du calendrier publie, s'il y en a un. Cela n'a pas encore été vérifié avec un vrai match en cours.
 - Le lecteur déclenche une erreur devant une page inattendue plutôt que de deviner. Les capteurs gardent alors leurs dernières valeurs.

@@ -50,7 +50,7 @@ The integration has no Python dependency to install.
 
 ## Compatibility
 
-It is an **integration**, not an add-on: it runs inside the Home Assistant process, on every installation method (Home Assistant OS, Container, Core, Supervised). Home Assistant needs to reach `www.lnah.com`, and your browser loads the team logos from `www.publicationsports.com`.
+It is an **integration**, not an add-on: it runs inside the Home Assistant process, on every installation method (Home Assistant OS, Container, Core, Supervised). Home Assistant needs to reach `www.lnah.com`, and your browser loads the team logos and the player photos from `www.publicationsports.com`.
 
 ## Installation
 
@@ -158,7 +158,7 @@ categories: [points, goals, assists, wins, save_percentage]
 limit: 10
 ```
 
-Options: `categories` (`points`, `goals`, `assists`, `plus_minus`, `penalty_minutes`, `power_play_goals`, `wins`, `save_percentage`, `goals_against_average`, `shutouts`), `limit` (10), `min_games` (5: goalies with fewer games are left out of the save percentage and goals against average rankings), `highlight` (a team id), `card_title`.
+Options: `show_photo` (`true`), `categories (`points`, `goals`, `assists`, `plus_minus`, `penalty_minutes`, `power_play_goals`, `wins`, `save_percentage`, `goals_against_average`, `shutouts`), `limit` (10), `min_games` (5: goalies with fewer games are left out of the save percentage and goals against average rankings), `highlight` (a team id), `card_title`.
 
 ### Weekly stars card
 
@@ -172,7 +172,7 @@ entity: sensor.eperviers_sorel_tracy_standings
 weeks: 3
 ```
 
-Options: `weeks` (3, the number of weeks shown as tabs), `card_title`.
+Options: `weeks` (3, the number of weeks shown as tabs), `show_photo` (`true`), `card_title`.
 
 ### Roster card
 
@@ -185,7 +185,7 @@ type: custom:lnah-roster-card
 entity: sensor.eperviers_sorel_tracy_standings
 ```
 
-Options: `show_staff` (`true`), `card_title`.
+Options: `show_staff` (`true`), `show_photo` (`true`), `card_title`.
 
 ### Suspensions card
 
@@ -198,7 +198,7 @@ type: custom:lnah-suspensions-card
 entity: sensor.eperviers_sorel_tracy_standings
 ```
 
-Option: `card_title`.
+Options: `show_photo` (`true`), `card_title`.
 
 ### Trades card
 
@@ -226,7 +226,7 @@ entity: sensor.eperviers_sorel_tracy_standings
 limit: 20
 ```
 
-Options: `limit` (20, the rest is summarised as "and N more"), `team_id` (the team whose tab opens first), `card_title`.
+Options: `limit` (20, the rest is summarised as "and N more"), `team_id` (the team whose tab opens first), `show_photo` (`true`), `card_title`.
 
 ## Troubleshooting
 
@@ -236,7 +236,7 @@ Options: `limit` (20, the rest is summarised as "and N more"), `team_id` (the te
 | "LNAH entity not found" in a card | Set `entity` to any entity of your team |
 | The sensors are unavailable and the log mentions "Unexpected page layout" | The league changed its website. Open an issue with the log: the reader refuses to guess instead of showing wrong data |
 | The result of a game is late | The integration reads the site every 15 minutes from 1 hour before a game to 4 hours after it starts, and the league may take longer to enter the score |
-| Logos are missing | They load from `www.publicationsports.com` in your browser: check that it is not blocked by an ad blocker or a DNS filter |
+| Logos or photos are missing | They load from `www.publicationsports.com` in your browser: check that it is not blocked by an ad blocker or a DNS filter |
 | Something looks wrong in the data | Turn on **Enable debug logging** on the integration page (**Settings → Devices & services → LNAH**), reproduce the problem, then download the log from the same place and attach it to your issue |
 
 ## Data source and limits
@@ -246,7 +246,7 @@ The LNAH has no public API. The integration reads two public pages of the league
 - The site is read once a day. From 1 hour before to 4 hours after the start of any game, it is read every 15 minutes, and the standings and statistics pages only when a game has finished since the last read. The trades and the protected players change rarely and are read once a day.
 - Pages read: `horaire.html` (schedule), `classement.html` (standings), `classement_joueur.html` and `classement_gardien.html` (skaters and goalies), `index.html` (weekly stars), `dossier_equipe.html` (the roster of your team), `suspension.html`, `transactions.html` and `joueurs_proteges.html`. That is about 40 KB for the schedule, 29 KB for the standings, 113 KB for the skaters and less than 40 KB for each other page, compressed.
 - The pages that the site's `robots.txt` excludes (game sheets, box scores, player profiles) are never read. There are therefore **no goals, penalties or lineups of a game**, and no page of a single player: the player statistics come from the public rankings only.
-- The photos and ages that some pages show are not kept. Only names, teams, positions and statistics are.
+- The photos of the players are shown by the cards: your browser loads them from `www.publicationsports.com`, the integration only keeps their address. When the league has no photo for a player, the card shows the initials. The ages that some pages show are not kept.
 - A statistics page that cannot be read keeps its previous content and does not stop the schedule and the standings from updating.
 - There is no live play-by-play. During a game, the cards show the score that the schedule page publishes, if it publishes one. This has not been checked against a real live game yet.
 - The reader raises an error on an unexpected page instead of guessing. The sensors then keep their last values.

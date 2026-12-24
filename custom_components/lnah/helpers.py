@@ -143,8 +143,8 @@ def _lines(text: str) -> str:
 class _Tables(HTMLParser):
     """Collect every table with the class ``statistic_displayer``.
 
-    A cell keeps its text (``<br>`` becomes a line break), the first link and
-    the first image that is not a player photo. Blocks with the class
+    A cell keeps its text (``<br>`` becomes a line break), the first link, the
+    first image that is not a player photo, and the URL of the player photo. Blocks with the class
     ``other_teams`` (the split of a player's statistics between teams) are
     ignored: the cell then holds the figures of the team of the page.
     """
@@ -185,19 +185,26 @@ class _Tables(HTMLParser):
             self._flush_row()  # some pages never close their <tr>
             self._row = []
         elif tag in ("td", "th"):
-            self._cell = {"text": "", "href": None, "img": None}
+            self._cell = {"text": "", "href": None, "img": None, "photo": None}
             self._cell_tag = tag
         elif self._cell is not None:
             if tag == "br":
                 self._cell["text"] += "\n"
             elif tag == "a" and not self._cell["href"]:
                 self._cell["href"] = a.get("href")
-            elif (
-                tag == "img"
-                and not self._cell["img"]
-                and "image_player" not in a.get("class", "")
-            ):
-                self._cell["img"] = a.get("src")
+            elif tag == "img":
+                css = a.get("class", "")
+                if (
+                    "image_player" in css
+                    or "player_image" in css
+                    or a.get("alt") == "suspensionImg"
+                ):
+                    if not self._cell["photo"]:
+                        self._cell["photo"] = photo_url(
+                            a.get("data-image-src") or a.get("src")
+                        )
+                elif not self._cell["img"]:
+                    self._cell["img"] = a.get("src")
 
     def handle_endtag(self, tag: str) -> None:
         if self._table is None:
@@ -244,6 +251,13 @@ def read_tables(html: str) -> list[dict[str, Any]]:
     parser.feed(html)
     parser.close()
     return parser.tables
+
+
+def photo_url(url: str | None) -> str | None:
+    """A player photo, or None for the generic picture used when there is none."""
+    if not url or "default_face" in url:
+        return None
+    return url
 
 
 def _find_table(
@@ -373,6 +387,7 @@ def parse_players(html: str) -> list[dict[str, Any]]:
             {
                 "rank": _num(row, "#"),
                 "name": name,
+                "photo": row["Nom"]["photo"],
                 "rookie": rookie,
                 "team_id": _query(row["Équipe"]["href"], "team"),
                 "abbr": row["Équipe"]["text"],
@@ -403,6 +418,7 @@ def parse_goalies(html: str) -> list[dict[str, Any]]:
             {
                 "rank": _num(row, "#"),
                 "name": name,
+                "photo": row["Nom"]["photo"],
                 "team_id": _query(row["Équipe"]["href"], "team"),
                 "abbr": row["Équipe"]["text"],
                 "gp": _num(row, "PJ"),
@@ -450,6 +466,13 @@ def parse_stars(html: str) -> list[dict[str, Any]]:
             num = re.search(r'class="player_number">\s*#?(\d+)', card)
             pos = re.search(r'class="player_pos">([^<]*)<', card)
             team = re.search(r"team=(\d+)", card)
+            photo = re.search(r'<img[^>]*class="[^"]*player_image[^"]*"[^>]*>', card)
+            photo_src = (
+                re.search(r'data-image-src="([^"]*)"', photo.group(0))
+                or re.search(r'(?<![-\w])src="([^"]*)"', photo.group(0))
+                if photo
+                else None
+            )
             abbr = re.search(r'class="team_name"[^>]*>\s*([^<]*?)\s*<', card)
             title_ = re.search(r'class="card_title">\s*([^<]*?)\s*<', card)
             stars.append(
@@ -458,6 +481,7 @@ def parse_stars(html: str) -> list[dict[str, Any]]:
                     "title": _clean(title_.group(1)) if title_ else None,
                     "number": _int(num.group(1)) if num else None,
                     "name": f"{_clean(first.group(1))} {_clean(last.group(1))}",
+                    "photo": photo_url(photo_src.group(1)) if photo_src else None,
                     "pos": _clean(pos.group(1)) if pos else None,
                     "team_id": team.group(1) if team else None,
                     "abbr": _clean(abbr.group(1)) if abbr else None,
@@ -487,6 +511,7 @@ def parse_suspensions(html: str) -> list[dict[str, Any]]:
         out.append(
             {
                 "name": name,
+                "photo": row["Nom"]["photo"],
                 "team_name": row["Équipe"]["text"],
                 "origin": row.get("Match origine", {}).get("text") or None,
                 "games": _num(row, "Nbr match"),
@@ -564,6 +589,7 @@ def parse_protected(html: str) -> list[dict[str, Any]]:
         out.append(
             {
                 "name": name,
+                "photo": row["Nom"]["photo"],
                 "team_id": _query(row["Équipe"]["href"], "team"),
                 "team_name": row["Équipe"]["text"],
                 "pos": row["Position"]["text"],
@@ -616,6 +642,7 @@ def parse_team_profile(html: str) -> dict[str, Any]:
             {
                 "number": _num(r, "##"),
                 "name": _person(r["Nom"]["text"])[0],
+                "photo": r["Nom"]["photo"],
                 "pos": r["POS"]["text"],
                 "gp": _num(r, "PJ"),
                 "g": _num(r, "B"),
@@ -630,6 +657,7 @@ def parse_team_profile(html: str) -> dict[str, Any]:
             {
                 "number": _num(r, "##"),
                 "name": _person(r["Nom"]["text"])[0],
+                "photo": r["Nom"]["photo"],
                 "gp": _num(r, "PJ"),
                 "minutes": _num(r, "MIN"),
                 "goals_against": _num(r, "BC"),

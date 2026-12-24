@@ -74,7 +74,7 @@ The league has no API, so the code reads two public pages and a layout change br
 - `stats/classement.html` holds the standings table twice (a sticky copy). The first one is read. It is the only source of the team logos and identifiers.
 - `stats/classement_joueur.html`, `classement_gardien.html`, `index.html` (the weekly stars), `suspension.html`, `transactions.html`, `joueurs_proteges.html` and `dossier_equipe.html?team=ID` hold plain tables or markup. Their rows are not always closed (`<tr>` without `</tr>`), the standings page never closes its `<caption>`, and the commented-out jersey number cell of the protected list still has its header: `read_tables` and `_align` deal with all three.
 - In the team profile, a player who changed teams has a hidden `other_teams` block with the split of the figures: the reader ignores it and keeps the figures of the team of the page.
-- Photos and ages are never read into the views. Do not add them.
+- Only the address of a player photo is kept (`data-image-src`: the `src` of the team profile is a 700-byte placeholder), and the generic `default_face` picture is dropped. Ages are never read into the views. Do not add them.
 - The `robots.txt` of the site excludes the game sheets, box scores and player pages. Never read them, and do not add anything that does.
 - Read the site as little as possible (see the refresh policy in `coordinator.py`) and keep the identifying `User-Agent`.
 

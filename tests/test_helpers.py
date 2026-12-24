@@ -218,7 +218,7 @@ def test_french_dates():
 def test_protected_players_have_no_age():
     rows = h.parse_protected(_page("proteges"))
     assert len(rows) == 8
-    assert set(rows[0]) == {"name", "team_id", "team_name", "pos"}
+    assert set(rows[0]) == {"name", "photo", "team_id", "team_name", "pos"}
     assert all(r["team_id"] for r in rows)
 
 
@@ -254,3 +254,22 @@ def test_team_profile_reads_the_figures_of_the_team_only():
 def test_unexpected_pages_raise_for_every_reader(parser):
     with pytest.raises(h.ParseError):
         getattr(h, parser)("<html><body>nothing</body></html>")
+
+
+def test_photos_are_urls_and_the_generic_picture_is_dropped():
+    assert h.photo_url(None) is None
+    assert h.photo_url("https://x/img/default_face_20_20.png") is None
+    assert h.photo_url("https://x/img/a.jpg") == "https://x/img/a.jpg"
+
+
+def test_photos_of_players_goalies_stars_and_staff_pages():
+    players = h.parse_players(_page("joueurs"))
+    assert players[0]["photo"].startswith("https://")
+    assert h.parse_goalies(_page("gardiens"))[0]["photo"].startswith("https://")
+    star = h.parse_stars(_page("etoiles"))[0]["stars"][0]
+    assert star["photo"].startswith("https://")
+    profile = h.parse_team_profile(_page("equipe"))
+    # The profile page shows a tiny placeholder in src: the real one is data-image-src.
+    assert profile["players"][0]["photo"].startswith("https://")
+    assert h.parse_suspensions(_page("suspensions"))[0]["photo"].startswith("https://")
+    assert h.parse_protected(_page("proteges"))[0]["photo"].startswith("https://")

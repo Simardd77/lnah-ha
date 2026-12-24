@@ -1,4 +1,4 @@
-import { LnahCard, define, t, esc } from "../lib/base.js";
+import { LnahCard, define, t, esc, avatar, mini } from "../lib/base.js";
 
 const pct = (v) => Number(v).toFixed(3).replace(/^0/, "");
 const CATEGORIES = {
@@ -21,13 +21,14 @@ class LnahLeadersCard extends LnahCard {
     categories: ["points", "goals", "assists", "plus_minus", "wins", "save_percentage", "goals_against_average"],
     limit: 10,
     min_games: 5,
+    show_photo: true,
   };
   static css = `
-    .r { display:grid; grid-template-columns: 1.6em 26px 1fr auto; gap: 8px; align-items:center; padding: 6px 0; border-bottom: 1px solid var(--divider-color); }
+    .r { display:grid; grid-template-columns: 1.6em 34px 1fr auto; gap: 8px; align-items:center; padding: 6px 0; border-bottom: 1px solid var(--divider-color); }
     .r:last-child { border-bottom: none; }
     .r.me { background: color-mix(in srgb, var(--primary-color) 10%, transparent); margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 8px; }
     .r .rk { color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
-    .r img { height: 24px; width: 24px; object-fit: contain; }
+    .r > img { height: 24px; width: 24px; object-fit: contain; }
     .r .n { font-weight: 600; line-height: 1.2; }
     .r .x { font-size: .78em; color: var(--secondary-text-color); font-weight: 400; }
     .r .v { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
@@ -49,8 +50,9 @@ class LnahLeadersCard extends LnahCard {
     const fmt = cat.fmt || ((v) => v);
     const body = rows.map((r, i) => {
       const team = teams[r.team_id] || {};
-      return `<div class="r ${String(r.team_id) === me ? "me" : ""}"><span class="rk">${i + 1}</span><img src="${esc(team.logo)}" alt="">
-        <div class="n">${esc(r.name)}<div class="x">${esc(r.abbr || team.abbr || "")} · ${esc(t(hass, "gp"))} ${esc(r.gp)}</div></div>
+      const lead = c.show_photo ? avatar(r.photo, r.name, 34) : `<img src="${esc(team.logo)}" alt="">`;
+      return `<div class="r ${String(r.team_id) === me ? "me" : ""}"><span class="rk">${i + 1}</span>${lead}
+        <div class="n">${esc(r.name)}<div class="x">${c.show_photo ? mini(team.logo) : ""}${esc(r.abbr || team.abbr || "")} · ${esc(t(hass, "gp"))} ${esc(r.gp)}</div></div>
         <span class="v">${esc(fmt(r[cat.key]))}</span></div>`;
     }).join("");
     return `${tabs}<div class="wrap">${body}</div>`;
