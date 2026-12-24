@@ -290,7 +290,7 @@ def test_calendar_events(schedule, standings):
 
 def test_calendar_leaves_cancelled_games_out_and_lists_links():
     base = {
-        "date": "2026-12-27T20:00:00+00:00", "home": False, "opponent_name": "Rival",
+        "game_id": "77", "date": "2026-12-27T20:00:00+00:00", "home": False, "opponent_name": "Rival",
         "final": False, "result": None, "team_score": None, "opponent_score": None,
         "venue": "Arena", "status": "scheduled", "broadcast": "https://tv", "tickets": None,
     }  # fmt: skip
@@ -299,3 +299,18 @@ def test_calendar_leaves_cancelled_games_out_and_lists_links():
     assert len(events) == 1
     assert events[0]["summary"] == "Team @ Rival"
     assert events[0]["description"] == "https://tv"
+
+
+def test_calendar_events_have_a_stable_unique_id(schedule):
+    team_id = schedule["games"][0]["home_id"]
+    view = h.team_view(schedule["games"], schedule["teams"], team_id)
+    events = h.calendar_events(view, "Team", team_id)
+    uids = [e["uid"] for e in events]
+    assert len(set(uids)) == len(uids)
+    assert all(u.endswith(f"-{team_id}") for u in uids)
+
+
+def test_feed_secrets_are_long_and_different():
+    a, b = h.new_feed_secret(), h.new_feed_secret()
+    assert a != b and len(a) >= 40
+    assert all(c.isalnum() or c in "-_" for c in a)

@@ -865,7 +865,9 @@ def trades_view(
 GAME_LENGTH = timedelta(hours=3)
 
 
-def calendar_events(view: list[dict[str, Any]], team_name: str) -> list[dict[str, Any]]:
+def calendar_events(
+    view: list[dict[str, Any]], team_name: str, team_id: str = ""
+) -> list[dict[str, Any]]:
     """Calendar events of a team schedule (see team_view). A game lasts 3 hours.
 
     The site gives no end time. Cancelled games are left out.
@@ -882,6 +884,7 @@ def calendar_events(view: list[dict[str, Any]], team_name: str) -> list[dict[str
         links = [u for u in (g.get("broadcast"), g.get("tickets")) if u]
         events.append(
             {
+                "uid": f"{g['game_id']}-{team_id}" if team_id else g["game_id"],
                 "start": start,
                 "end": start + GAME_LENGTH,
                 "summary": summary,
@@ -890,3 +893,14 @@ def calendar_events(view: list[dict[str, Any]], team_name: str) -> list[dict[str
             }
         )
     return events
+
+
+def new_feed_secret(length: int = 32) -> str:
+    """The secret in the address of the calendar feed, safe to put in a URL.
+
+    A calendar app cannot present a Home Assistant token, so the secret travels
+    in the address, which must be treated as a password.
+    """
+    from secrets import token_urlsafe
+
+    return token_urlsafe(length)

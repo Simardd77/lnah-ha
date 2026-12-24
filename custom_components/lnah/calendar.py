@@ -10,7 +10,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from . import LNAHConfigEntry
-from .const import CONF_TEAM_NAME
+from .const import CONF_TEAM_ID, CONF_TEAM_NAME
 from .entity import LNAHEntity
 from .helpers import calendar_events
 
@@ -25,10 +25,14 @@ class LNAHCalendar(LNAHEntity, CalendarEntity):
     def __init__(self, coordinator, entry) -> None:
         super().__init__(coordinator, entry, "schedule")
         self._team_name = entry.data[CONF_TEAM_NAME]
+        self._team_id = str(entry.data[CONF_TEAM_ID])
 
     def _events(self) -> list[CalendarEvent]:
         view = (self.coordinator.data or {}).get("schedule", [])
-        return [CalendarEvent(**e) for e in calendar_events(view, self._team_name)]
+        return [
+            CalendarEvent(**e)
+            for e in calendar_events(view, self._team_name, self._team_id)
+        ]
 
     @property
     def event(self) -> CalendarEvent | None:

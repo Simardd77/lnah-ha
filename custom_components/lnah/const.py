@@ -23,6 +23,10 @@ USER_AGENT = (
 
 CONF_TEAM_ID = "team_id"
 CONF_TEAM_NAME = "team_name"
+CONF_FEED_SECRET = "feed_secret"
+
+ICS_URL_PREFIX = f"/api/{DOMAIN}/ics"
+CONTENT_TYPE_ICS = "text/calendar"
 
 WAKE_INTERVAL = 15 * 60  # seconds between checks; most of them make no request
 DAILY_INTERVAL = 24 * 3600  # seconds, when no game is close
