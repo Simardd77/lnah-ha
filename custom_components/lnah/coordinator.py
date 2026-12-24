@@ -17,6 +17,7 @@ from .const import (
     ACTIVE_AFTER,
     ACTIVE_BEFORE,
     CONF_TEAM_ID,
+    CONF_TEAM_NAME,
     DAILY_INTERVAL,
     DOMAIN,
     WAKE_INTERVAL,
@@ -60,6 +61,7 @@ class LNAHCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         self.api = api
         self.team_id: str = str(entry.data[CONF_TEAM_ID])
+        self.team_name: str = str(entry.data.get(CONF_TEAM_NAME) or "")
         self._schedule_at = 0.0
         self._standings_at = 0.0
         self._daily_at = 0.0
@@ -128,6 +130,7 @@ class LNAHCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         extras = self._extras
         return {
             "team_id": self.team_id,
+            "team_name": self.team_name,
             "teams": teams,
             "teams_view": teams_view(teams),
             "games": games,

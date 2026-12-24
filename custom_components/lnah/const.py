@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "lnah"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 FRONTEND_URL = "/lnah_static"
 
 BASE_URL = "https://www.lnah.com/fr/stats"

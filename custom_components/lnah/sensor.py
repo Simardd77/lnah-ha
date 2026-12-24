@@ -65,7 +65,12 @@ def _count(d: dict[str, Any], key: str) -> int | None:
 
 def _with_teams(d: dict[str, Any], attrs: dict[str, Any]) -> dict[str, Any]:
     """Add the compact team list the cards use to find logos and names."""
-    return {**attrs, "teams": d.get("teams_view", {}), "team_id": d.get("team_id")}
+    return {
+        **attrs,
+        "teams": d.get("teams_view", {}),
+        "team_id": d.get("team_id"),
+        "team_name": d.get("team_name"),
+    }
 
 
 def _remaining(rows: list[dict[str, Any]]) -> int | None:
@@ -150,7 +155,10 @@ SENSORS: tuple[LNAHSensorDescription, ...] = (
         key="schedule_list",
         big=True,
         value_fn=lambda d: _remaining(d.get("schedule", [])),
-        attrs_fn=lambda d: {"games": d.get("schedule", [])},
+        attrs_fn=lambda d: {
+            "games": d.get("schedule", []),
+            "team_name": d.get("team_name"),
+        },
     ),
     LNAHSensorDescription(
         key="league_leaders",

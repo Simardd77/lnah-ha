@@ -129,7 +129,7 @@ entity: sensor.eperviers_sorel_tracy_standings
 limit: 8
 ```
 
-Options: `mode` (`tabs`, `upcoming`, `past` or `all`), `limit` (8), `card_title`.
+Options: `mode` (`tabs`, `upcoming`, `past` or `all`), `limit` (8), `card_title`, `show_title`. The title is "Schedule - team name" by default: `card_title` replaces it and `show_title: false` hides it.
 
 ### League schedule card
 
@@ -185,7 +185,7 @@ type: custom:lnah-roster-card
 entity: sensor.eperviers_sorel_tracy_standings
 ```
 
-Options: `show_staff` (`true`), `show_photo` (`true`), `card_title`.
+Options: `show_staff` (`true`), `show_photo` (`true`), `card_title`, `show_title`. The title is "Roster - team name" by default: `card_title` replaces it and `show_title: false` hides it.
 
 ### Suspensions card
 

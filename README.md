@@ -129,7 +129,7 @@ entity: sensor.eperviers_sorel_tracy_classement
 limit: 8
 ```
 
-Options : `mode` (`tabs`, `upcoming`, `past` ou `all`), `limit` (8), `card_title`.
+Options : `mode` (`tabs`, `upcoming`, `past` ou `all`), `limit` (8), `card_title`, `show_title`. Le titre est « Calendrier - nom de l'équipe » par défaut : `card_title` le remplace et `show_title: false` le masque.
 
 ### Carte du calendrier de la ligue
 
@@ -185,7 +185,7 @@ type: custom:lnah-roster-card
 entity: sensor.eperviers_sorel_tracy_standings
 ```
 
-Options : `show_staff` (`true`), `show_photo` (`true`), `card_title`.
+Options : `show_staff` (`true`), `show_photo` (`true`), `card_title`, `show_title`. Le titre est « Effectif - nom de l'équipe » par défaut : `card_title` le remplace et `show_title: false` le masque.
 
 ### Carte des suspensions
 
