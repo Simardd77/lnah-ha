@@ -32,10 +32,10 @@ name: CI
 # The version also lives in const.py (VERSION, used in the URL that loads the
 # cards). Raise both: tests/test_consistency.py fails if they differ.
 #
-# Commit subjects starting with feat, fix, docs, ci, chore, refactor, style,
-# perf or test are sorted into sections of the release notes. The emoji of the
+# Commit subjects starting with feat, fix, docs, ci, build, chore, refactor,
+# style, perf or test are sorted into sections of the release notes. The emoji of the
 # section headings are added here: do not write one in a commit message, the
-# line is classified by its first characters.
+# line is classified by its first characters. "bump:" (cz bump) is left out.
 on:
   push:
     branches: [main]
@@ -72,6 +72,10 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+      - name: Lint the workflows
+        # actionlint also runs ShellCheck (preinstalled on the runner) on the
+        # "run" scripts.
+        run: actionlint
       - name: Lint with flake8
         run: |
           flake8 custom_components/ tests/ --count --select=E9,F63,F7,F82 --show-source --statistics
@@ -83,9 +87,9 @@ jobs:
         # one of them would only show up in the browser.
         run: |
           set -euo pipefail
-          for f in $(find custom_components/lnah/www -name '*.js'); do
+          while IFS= read -r f; do
             node --check --input-type=module < "$f" || { echo "::error file=$f::JavaScript syntax error"; exit 1; }
-          done
+          done < <(find custom_components/lnah/www -name '*.js')
       - name: Run tests
         run: |
           pytest tests/ -v
@@ -140,7 +144,7 @@ jobs:
           MANIFEST="custom_components/lnah/manifest.json"
           VERSION=$(python3 -c \
             "import json; print(json.load(open('${MANIFEST}'))['version'])")
-          if ! printf '%s' "${VERSION}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+          if [[ ! "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::The manifest version must be X.Y.Z, read: ${VERSION}"
             exit 1
           fi
@@ -163,9 +167,11 @@ jobs:
             exit 1
           fi
           PREV=$(git tag --list 'v*' --sort=-version:refname | sed -n '1p')
-          echo "VERSION=${VERSION}" >> "$GITHUB_OUTPUT"
-          echo "TAG_NAME=${TAG}" >> "$GITHUB_OUTPUT"
-          echo "PREV_TAG=${PREV}" >> "$GITHUB_OUTPUT"
+          {
+            echo "VERSION=${VERSION}"
+            echo "TAG_NAME=${TAG}"
+            echo "PREV_TAG=${PREV}"
+          } >> "$GITHUB_OUTPUT"
           echo "Version to publish: ${VERSION} (previous: ${PREV:-none})"
       - name: Build release archives
         if: steps.version.outputs.SKIP != 'true'
@@ -186,7 +192,7 @@ jobs:
             custom_components/ \
             hacs.json \
             README.md \
-            README.en.md \
+            README.fr.md \
             LICENSE \
             -x '*__pycache__*' -x '*.pyc'
           echo "Content of the HACS archive:"
@@ -213,14 +219,14 @@ jobs:
             # which is release plumbing of no interest to the user.
             case "${line}" in
               "Merge pull request "*|"Merge branch "*) continue ;;
-              chore:*bump*|chore:*version*) continue ;;
+              chore:*bump*|chore:*version*|bump:*) continue ;;
             esac
             case "${line}" in
               feat*) FEATS+="- ${line}${NL}" ;;
               fix*)  FIXES+="- ${line}${NL}" ;;
               ci*)   CI+="- ${line}${NL}" ;;
               docs*) DOCS+="- ${line}${NL}" ;;
-              chore*|refactor*|style*|perf*|test*) CHORES+="- ${line}${NL}" ;;
+              chore*|build*|refactor*|style*|perf*|test*) CHORES+="- ${line}${NL}" ;;
               *)     OTHER+="- ${line}${NL}" ;;
             esac
           done <<< "${COMMITS}"
@@ -268,7 +274,7 @@ jobs:
             `lnah-ha-${{ steps.version.outputs.VERSION }}.zip` and copy its
             `custom_components/` folder into your Home Assistant configuration.
 
-            *Installation : voir le [README en français](https://github.com/${{ github.repository }}/blob/HEAD/README.md).*
+            *Installation : voir le [README en français](https://github.com/${{ github.repository }}/blob/HEAD/README.fr.md).*
 
             **Full Changelog**: ${{ steps.changelog.outputs.COMPARE_URL }}
           files: |
