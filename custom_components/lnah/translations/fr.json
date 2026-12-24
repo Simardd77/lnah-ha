@@ -76,6 +76,11 @@
       "roster": {
         "name": "Effectif"
       }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Calendrier"
+      }
     }
   }
 }

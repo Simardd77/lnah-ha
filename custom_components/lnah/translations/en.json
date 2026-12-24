@@ -76,6 +76,11 @@
       "roster": {
         "name": "Roster"
       }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Schedule"
+      }
     }
   }
 }

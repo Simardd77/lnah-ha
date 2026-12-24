@@ -35,6 +35,7 @@ Intégration Home Assistant qui suit une équipe de la Ligue nord-américaine de
 - **Prochain match** (un horodatage, utilisable dans des automatisations) avec l'adversaire, l'aréna, le lien de diffusion et le lien des billets
 - **Dernier résultat** (par exemple `W 4-3`, `OTL 2-3`) et le rang, les points, la fiche, les buts et la séquence de l'équipe
 - Le **classement**, et le **calendrier et les résultats** de votre équipe et de toute la ligue
+- Un **calendrier** avec les matchs de votre équipe, pour la carte calendrier de Home Assistant et pour les automatisations
 - **Neuf cartes de tableau de bord**, chargées automatiquement, en français et en anglais, qui s'adaptent à toutes les largeurs
 - Les **meneurs de la ligue** (patineurs et gardiens), les **étoiles de la semaine**, l'**effectif** de votre équipe avec ses statistiques, les **suspensions**, les **transactions** et les **joueurs protégés**
 - Une entrée par équipe : suivez autant d'équipes que vous voulez
@@ -91,6 +92,7 @@ Les identifiants d'entité sont construits avec le nom de votre équipe et la la
 
 | Plateforme | Entités |
 |---|---|
+| Calendrier | Les matchs et les résultats de votre équipe (3 heures par match, avec l'aréna, et les liens de diffusion et de billets dans la description) |
 | Capteur | Prochain match (horodatage, avec l'adversaire, l'aréna et les liens de diffusion et de billets en attributs), prochain adversaire, dernier match (p. ex. `W 4-3`, `OTL 2-3`), rang dans la ligue, points, matchs joués, victoires, défaites, buts pour, buts contre, séquence (avec toute la ligne du classement en attributs), classement, calendrier, calendrier de la ligue, meneurs de la ligue (patineurs et gardiens), étoiles de la semaine, suspensions, transactions, joueurs protégés, effectif (joueurs, gardiens, personnel et statistiques de l'équipe) |
 
 Les noms des entités sont traduits en français et en anglais. Le classement et les deux calendriers portent leur liste dans leurs attributs et sont exclus de l'enregistreur, ce qui évite de grossir votre base de données.

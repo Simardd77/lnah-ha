@@ -860,3 +860,33 @@ def trades_view(
         }
         for r in rows
     ]
+
+
+GAME_LENGTH = timedelta(hours=3)
+
+
+def calendar_events(view: list[dict[str, Any]], team_name: str) -> list[dict[str, Any]]:
+    """Calendar events of a team schedule (see team_view). A game lasts 3 hours.
+
+    The site gives no end time. Cancelled games are left out.
+    """
+    events = []
+    for g in view:
+        if g.get("status") == "cancelled":
+            continue
+        start = datetime.fromisoformat(g["date"])
+        sep = "vs" if g["home"] else "@"
+        summary = f"{team_name} {sep} {g['opponent_name']}"
+        if g["final"] and g.get("result"):
+            summary += f" ({g['result']} {g['team_score']}-{g['opponent_score']})"
+        links = [u for u in (g.get("broadcast"), g.get("tickets")) if u]
+        events.append(
+            {
+                "start": start,
+                "end": start + GAME_LENGTH,
+                "summary": summary,
+                "location": g.get("venue"),
+                "description": "\n".join(links) or None,
+            }
+        )
+    return events
