@@ -52,7 +52,7 @@ The tests need only `pytest`: they load the pure parts of the code (`helpers.py`
 
 - **Version:** bump it in `manifest.json` and in `const.py` (`VERSION`, used in the URL that loads the cards).
 - **Translations:** `strings.json` and `translations/en.json` are identical; `translations/fr.json` has the same keys. The card labels are in `STRINGS` in `www/lib/base.js`, with the same keys in `en` and `fr`. The tests check all of this.
-- **A new card:** add `www/cards/<name>.js` that calls `define("lnah-<name>-card", ...)`, import it in `www/lnah-cards.js`, add its labels to both languages, and describe it in both READMEs with a screenshot.
+- **A new card:** add `www/cards/<name>.js` that calls `define("lnah-<name>-card", ...)`, import it in `www/lnah-cards.js`, add its labels to both languages, and describe it in both READMEs (`README.md` is in French and is the one HACS and the Marketplace display, `README.en.md` is the English one) with a screenshot.
 
 ## Continuous integration and releases
 

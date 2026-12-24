@@ -90,7 +90,7 @@ What is left aside on purpose, and where it will be handled.
 
 **Documentation**
 
-- [ ] `README.md` and `README.fr.md` updated if a visible behaviour, option or card changes, with screenshots regenerated in `docs/images/en` and `docs/images/fr`
+- [ ] `README.md` (French) and `README.en.md` (English) updated if a visible behaviour, option or card changes, with screenshots regenerated in `docs/images/en` and `docs/images/fr`
 
 **In Home Assistant**
 
