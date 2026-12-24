@@ -13,7 +13,7 @@
 
 **English** · [Français](https://github.com/Simardd77/lnah-ha/blob/HEAD/README.md)
 
-Home Assistant integration that follows one team of the Ligue nord-américaine de hockey (LNAH): next game, results, standings, the team and league schedules, and three dashboard cards. It is an unofficial project with no tie to the league.
+Home Assistant integration that follows one team of the Ligue nord-américaine de hockey (LNAH): next game, results, standings, the team and league schedules, the league leaders, the weekly stars, the roster, suspensions and trades, and nine dashboard cards. It is an unofficial project with no tie to the league.
 
 ## Contents
 
@@ -35,7 +35,8 @@ Home Assistant integration that follows one team of the Ligue nord-américaine d
 - **Next game** (a timestamp, usable in automations) with the opponent, the arena, the broadcast link and the ticket link
 - **Last result** (for example `W 4-3`, `OTL 2-3`) and the team's rank, points, record, goals and streak
 - The **standings**, and the **schedule and results** of your team and of the whole league
-- **Three dashboard cards**, loaded automatically, in English and French, that fit any width
+- **Nine dashboard cards**, loaded automatically, in English and French, that fit any width
+- **League leaders** (skaters and goalies), the **weekly stars**, the **roster** of your team with its statistics, **suspensions**, **trades** and **protected players**
 - One entry per team: follow as many teams as you like
 
 There is no live play-by-play: see [Data source and limits](#data-source-and-limits).
@@ -49,7 +50,7 @@ The integration has no Python dependency to install.
 
 ## Compatibility
 
-It is an **integration**, not an add-on: it runs inside the Home Assistant process, on every installation method (Home Assistant OS, Container, Core, Supervised). Home Assistant needs to reach `www.lnah.com`, and your browser loads the team logos from `www.publicationsports.com`.
+It is an **integration**, not an add-on: it runs inside the Home Assistant process, on every installation method (Home Assistant OS, Container, Core, Supervised). Home Assistant needs to reach `www.lnah.com`, and your browser loads the team logos and the player photos from `www.publicationsports.com`.
 
 ## Installation
 
@@ -90,7 +91,7 @@ Entity IDs are built from your team name and from the language of your instance 
 
 | Platform | Entities |
 |---|---|
-| Sensor | Next game (timestamp, with the opponent, arena, broadcast and ticket links in its attributes), next opponent, last game (e.g. `W 4-3`, `OTL 2-3`), league rank, points, games played, wins, losses, goals for, goals against, streak (with the whole standings row in its attributes), standings, schedule, league schedule |
+| Sensor | Next game (timestamp, with the opponent, arena, broadcast and ticket links in its attributes), next opponent, last game (e.g. `W 4-3`, `OTL 2-3`), league rank, points, games played, wins, losses, goals for, goals against, streak (with the whole standings row in its attributes), standings, schedule, league schedule, league leaders (skaters and goalies), weekly stars, suspensions, trades, protected players, roster (players, goalies, staff and team statistics) |
 
 Entity names are translated in English and French. The standings and the two schedules carry their list in their attributes and are excluded from the recorder, so they do not grow your database.
 
@@ -144,6 +145,89 @@ limit: 12
 
 Options: `mode` (`tabs`, `upcoming`, `past` or `all`), `limit` (12), `team` (a team abbreviation such as `QUÉBEC`, to only show its games), `highlight` (a team id), `show_names` (`false`: use abbreviations), `group_by_date` (`true`), `card_title`.
 
+### League leaders card
+
+`custom:lnah-leaders-card`: the best skaters and goalies of the league, one tab per category. Your team's players are highlighted.
+
+<img src="https://raw.githubusercontent.com/Simardd77/lnah-ha/HEAD/docs/images/en/leaders.png" width="440" alt="League leaders card">
+
+```yaml
+type: custom:lnah-leaders-card
+entity: sensor.eperviers_sorel_tracy_standings
+categories: [points, goals, assists, wins, save_percentage]
+limit: 10
+```
+
+Options: `show_photo` (`true`), `categories (`points`, `goals`, `assists`, `plus_minus`, `penalty_minutes`, `power_play_goals`, `wins`, `save_percentage`, `goals_against_average`, `shutouts`), `limit` (10), `min_games` (5: goalies with fewer games are left out of the save percentage and goals against average rankings), `highlight` (a team id), `card_title`.
+
+### Weekly stars card
+
+`custom:lnah-stars-card`: the three stars of the week, with tabs for the last weeks.
+
+<img src="https://raw.githubusercontent.com/Simardd77/lnah-ha/HEAD/docs/images/en/stars.png" width="440" alt="Weekly stars card">
+
+```yaml
+type: custom:lnah-stars-card
+entity: sensor.eperviers_sorel_tracy_standings
+weeks: 3
+```
+
+Options: `weeks` (3, the number of weeks shown as tabs), `show_photo` (`true`), `card_title`.
+
+### Roster card
+
+`custom:lnah-roster-card`: the players of your team (forwards, defense), its goalies and its staff, with the season statistics of each. Tap a column header to sort. Below 400 px the plus/minus and penalty minutes columns are hidden. The figures are those of your team only, for a player who changed teams.
+
+<img src="https://raw.githubusercontent.com/Simardd77/lnah-ha/HEAD/docs/images/en/roster.png" width="440" alt="Roster card">
+
+```yaml
+type: custom:lnah-roster-card
+entity: sensor.eperviers_sorel_tracy_standings
+```
+
+Options: `show_staff` (`true`), `show_photo` (`true`), `card_title`.
+
+### Suspensions card
+
+`custom:lnah-suspensions-card`: the players currently suspended, with the number of games and the games already served.
+
+<img src="https://raw.githubusercontent.com/Simardd77/lnah-ha/HEAD/docs/images/en/suspensions.png" width="440" alt="Suspensions card">
+
+```yaml
+type: custom:lnah-suspensions-card
+entity: sensor.eperviers_sorel_tracy_standings
+```
+
+Options: `show_photo` (`true`), `card_title`.
+
+### Trades card
+
+`custom:lnah-transactions-card`: the latest trades, newest first, as the league lists them: each team with its players and draft picks. Trades that involve your team are highlighted.
+
+<img src="https://raw.githubusercontent.com/Simardd77/lnah-ha/HEAD/docs/images/en/transactions.png" width="440" alt="Trades card">
+
+```yaml
+type: custom:lnah-transactions-card
+entity: sensor.eperviers_sorel_tracy_standings
+limit: 6
+```
+
+Options: `limit` (6), `highlight` (a team id), `card_title`.
+
+### Protected players card
+
+`custom:lnah-protected-card`: the protected players of each team (name and position), with one tab per team. The tab of your team opens first.
+
+<img src="https://raw.githubusercontent.com/Simardd77/lnah-ha/HEAD/docs/images/en/protected.png" width="440" alt="Protected players card">
+
+```yaml
+type: custom:lnah-protected-card
+entity: sensor.eperviers_sorel_tracy_standings
+limit: 20
+```
+
+Options: `limit` (20, the rest is summarised as "and N more"), `team_id` (the team whose tab opens first), `show_photo` (`true`), `card_title`.
+
 ## Troubleshooting
 
 | Symptom | What to do |
@@ -152,15 +236,18 @@ Options: `mode` (`tabs`, `upcoming`, `past` or `all`), `limit` (12), `team` (a t
 | "LNAH entity not found" in a card | Set `entity` to any entity of your team |
 | The sensors are unavailable and the log mentions "Unexpected page layout" | The league changed its website. Open an issue with the log: the reader refuses to guess instead of showing wrong data |
 | The result of a game is late | The integration reads the site every 15 minutes from 1 hour before a game to 4 hours after it starts, and the league may take longer to enter the score |
-| Logos are missing | They load from `www.publicationsports.com` in your browser: check that it is not blocked by an ad blocker or a DNS filter |
+| Logos or photos are missing | They load from `www.publicationsports.com` in your browser: check that it is not blocked by an ad blocker or a DNS filter |
 | Something looks wrong in the data | Turn on **Enable debug logging** on the integration page (**Settings → Devices & services → LNAH**), reproduce the problem, then download the log from the same place and attach it to your issue |
 
 ## Data source and limits
 
 The LNAH has no public API. The integration reads two public pages of the league website, `stats/horaire.html` (the whole season: games, scores, arenas) and `stats/classement.html` (the standings). The site belongs to Publication Sports. Neither page is documented as a data source, and a change in their layout can break the integration.
 
-- The site is read once a day. From 1 hour before to 4 hours after the start of any game, it is read every 15 minutes, and the standings page only when a game has finished since the last read. That is about 40 KB for the schedule and 30 KB for the standings.
-- The pages that the site's `robots.txt` excludes (game sheets, box scores, player profiles) are never read. There are therefore **no goals, penalties, lineups or player statistics**.
+- The site is read once a day. From 1 hour before to 4 hours after the start of any game, it is read every 15 minutes, and the standings and statistics pages only when a game has finished since the last read. The trades and the protected players change rarely and are read once a day.
+- Pages read: `horaire.html` (schedule), `classement.html` (standings), `classement_joueur.html` and `classement_gardien.html` (skaters and goalies), `index.html` (weekly stars), `dossier_equipe.html` (the roster of your team), `suspension.html`, `transactions.html` and `joueurs_proteges.html`. That is about 40 KB for the schedule, 29 KB for the standings, 113 KB for the skaters and less than 40 KB for each other page, compressed.
+- The pages that the site's `robots.txt` excludes (game sheets, box scores, player profiles) are never read. There are therefore **no goals, penalties or lineups of a game**, and no page of a single player: the player statistics come from the public rankings only.
+- The photos of the players are shown by the cards: your browser loads them from `www.publicationsports.com`, the integration only keeps their address. When the league has no photo for a player, the card shows the initials. The ages that some pages show are not kept.
+- A statistics page that cannot be read keeps its previous content and does not stop the schedule and the standings from updating.
 - There is no live play-by-play. During a game, the cards show the score that the schedule page publishes, if it publishes one. This has not been checked against a real live game yet.
 - The reader raises an error on an unexpected page instead of guessing. The sensors then keep their last values.
 - Dates and times are those of the schedule page, shown in the time zone of your browser.

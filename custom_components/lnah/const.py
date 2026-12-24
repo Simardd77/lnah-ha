@@ -3,12 +3,19 @@
 from __future__ import annotations
 
 DOMAIN = "lnah"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 FRONTEND_URL = "/lnah_static"
 
 BASE_URL = "https://www.lnah.com/fr/stats"
 SCHEDULE_URL = f"{BASE_URL}/horaire.html"
 STANDINGS_URL = f"{BASE_URL}/classement.html"
+PLAYERS_URL = f"{BASE_URL}/classement_joueur.html"
+GOALIES_URL = f"{BASE_URL}/classement_gardien.html"
+STARS_URL = f"{BASE_URL}/index.html"
+SUSPENSIONS_URL = f"{BASE_URL}/suspension.html"
+TRANSACTIONS_URL = f"{BASE_URL}/transactions.html"
+PROTECTED_URL = f"{BASE_URL}/joueurs_proteges.html"
+TEAM_PROFILE_URL = f"{BASE_URL}/dossier_equipe.html"
 # Identifies the integration to the league's server.
 USER_AGENT = (
     "lnah-ha (Home Assistant integration; https://github.com/Simardd77/lnah-ha)"
