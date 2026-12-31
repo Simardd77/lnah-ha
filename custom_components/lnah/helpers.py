@@ -457,7 +457,7 @@ def parse_stars(html: str) -> list[dict[str, Any]]:
         title = re.search(r'class="[^"]*stars_title">([^<]*)<', block)
         label = _clean(title.group(1)) if title else ""
         number = re.search(r"(\d+)\s*$", label)
-        stars = []
+        stars: list[dict[str, Any]] = []
         for card in block.split('class="stars_card"')[1:]:
             first = re.search(r'class="first_name">([^<]*)<', card)
             last = re.search(r'class="last_name">([^<]*)<', card)
