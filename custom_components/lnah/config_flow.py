@@ -64,7 +64,9 @@ class LNAHConfigFlow(ConfigFlow, domain=DOMAIN):
         ]
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema(
+            # Home Assistant installs probatio under the name "voluptuous" at
+            # runtime; mypy still sees the real voluptuous classes.
+            data_schema=vol.Schema(  # type: ignore[arg-type]
                 {
                     vol.Required(CONF_TEAM_ID): SelectSelector(
                         SelectSelectorConfig(options=options)
@@ -91,7 +93,7 @@ class LNAHOptionsFlow(OptionsFlow):
             )
         return self.async_show_form(
             step_id="init",
-            data_schema=vol.Schema(
+            data_schema=vol.Schema(  # type: ignore[arg-type]
                 {vol.Optional("rotate_secret", default=False): cv.boolean}
             ),
             description_placeholders={"url": self._feed_url()},
